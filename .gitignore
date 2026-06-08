@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# CDK
+cdk.out/
+cdk.context.json
+
+# TypeScript build output
+*.js
+*.d.ts
+!jest.config.js
+*.tsbuildinfo
+
+# Env / local
+.env
+.env.*
+*.local
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Python (worker + analysis, later phases)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Cached dataset downloads (stage-data)
+.data/
+
+# Experiment artifacts (generated)
+metrics/
+*.csv
+*.png
+# ...but DO keep the committed scaling-experiment deliverables (CSV + plot)
+!experiment/*.csv
+!experiment/*.png

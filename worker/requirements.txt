@@ -1,0 +1,5 @@
+# Lean inference runtime — no torch, no full transformers (keeps the image small
+# for fast Lambda cold starts). boto3 ships in the Lambda Python base image.
+onnxruntime==1.20.1
+tokenizers==0.21.0
+numpy==2.1.3

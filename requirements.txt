@@ -1,0 +1,4 @@
+# Python deps for staging + analysis scripts (not the Lambda worker — that's
+# built in its own container image in Phase 2).
+boto3>=1.34
+matplotlib>=3.8
