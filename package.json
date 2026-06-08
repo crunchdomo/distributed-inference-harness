@@ -7,6 +7,7 @@
     "inference-harness": "bin/inference-harness.js"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "build": "tsc",
     "watch": "tsc -w",
     "synth": "cdk synth",

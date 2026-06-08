@@ -1,0 +1,22 @@
+#!/bin/sh
+# commit-msg: enforce a tidy subject line (non-empty, <= 72 chars).
+msg_file="$1"
+subject=$(head -1 "$msg_file")
+
+# Let git's own generated messages through.
+case "$subject" in
+  "Merge "*|"Revert "*|"fixup!"*|"squash!"*) exit 0 ;;
+esac
+
+if [ -z "$(printf '%s' "$subject" | tr -d '[:space:]')" ]; then
+  echo "[commit-msg] ABORT: empty subject line."
+  exit 1
+fi
+
+len=$(printf '%s' "$subject" | wc -c | tr -d ' ')
+if [ "$len" -gt 72 ]; then
+  echo "[commit-msg] ABORT: subject is $len chars (max 72): $subject"
+  exit 1
+fi
+
+exit 0

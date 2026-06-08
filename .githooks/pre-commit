@@ -1,0 +1,28 @@
+#!/bin/sh
+# Pre-commit: typecheck TS, compile Python, and scan for secrets.
+# Wired via `git config core.hooksPath .githooks` (npm run prepare does this).
+set -e
+
+# 1) TypeScript typecheck (catches CDK/infra errors before they land).
+if [ -f tsconfig.json ] && [ -d node_modules ]; then
+  echo "[pre-commit] tsc --noEmit"
+  npx --no-install tsc --noEmit
+fi
+
+# 2) Python syntax check on all tracked .py files.
+py_files=$(git ls-files '*.py')
+if [ -n "$py_files" ]; then
+  echo "[pre-commit] python -m py_compile"
+  python3 -m py_compile $py_files
+fi
+
+# 3) Secret scan over staged changes (exclude this hooks dir so the patterns
+#    below don't match themselves).
+echo "[pre-commit] secret scan"
+if git diff --cached -U0 -- . ':(exclude).githooks/*' \
+   | grep -nE 'AKIA[0-9A-Z]{16}|aws_secret_access_key|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
+  echo "[pre-commit] ABORT: potential secret in staged changes."
+  exit 1
+fi
+
+echo "[pre-commit] OK"
