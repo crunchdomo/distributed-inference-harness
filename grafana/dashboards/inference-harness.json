@@ -1,0 +1,54 @@
+{
+  "uid": "inference-harness",
+  "title": "Inference Harness — Observability",
+  "schemaVersion": 39,
+  "tags": ["inference-harness"],
+  "time": { "from": "now-3h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "function",
+        "type": "textbox",
+        "label": "Worker function name",
+        "query": "inference-harness-tofu-worker",
+        "current": { "text": "inference-harness-tofu-worker", "value": "inference-harness-tofu-worker" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Lambda — concurrent executions (real parallelism)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+          "namespace": "AWS/Lambda",
+          "metricName": "ConcurrentExecutions",
+          "dimensions": { "FunctionName": "$function" },
+          "statistic": "Maximum",
+          "period": "60"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Lambda — throttles (hitting the concurrency ceiling)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+          "namespace": "AWS/Lambda",
+          "metricName": "Throttles",
+          "dimensions": { "FunctionName": "$function" },
+          "statistic": "Sum",
+          "period": "60"
+        }
+      ]
+    }
+  ]
+}

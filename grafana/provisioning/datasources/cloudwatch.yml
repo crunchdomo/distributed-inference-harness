@@ -1,0 +1,12 @@
+# Provisioned CloudWatch data source (config-as-files = repeatable, no click-ops).
+# Docs: Grafana → Data sources → Amazon CloudWatch → "Provision the data source".
+apiVersion: 1
+datasources:
+  - name: CloudWatch
+    uid: cloudwatch
+    type: cloudwatch
+    isDefault: true
+    editable: true
+    jsonData:
+      authType: default       # uses the AWS SDK default chain (the mounted ~/.aws)
+      defaultRegion: ${AWS_REGION}

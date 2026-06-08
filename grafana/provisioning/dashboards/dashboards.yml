@@ -1,0 +1,10 @@
+# Auto-load any dashboard JSON under /var/lib/grafana/dashboards.
+# Docs: Grafana → Administration → Provisioning → "Dashboards".
+apiVersion: 1
+providers:
+  - name: inference-harness
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

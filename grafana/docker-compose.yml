@@ -1,0 +1,19 @@
+# Local Grafana, pointed at AWS CloudWatch. Local = no always-on AWS cost.
+# Run: docker compose -f grafana/docker-compose.yml up -d   (then http://localhost:3000)
+services:
+  grafana:
+    image: grafana/grafana:11.3.0
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - AWS_SDK_LOAD_CONFIG=1
+      - AWS_REGION=${AWS_REGION:-eu-west-1}
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro
+      # Read-only mount of your AWS creds so the CloudWatch "default" auth chain
+      # works without copying keys anywhere. (Prod alternative: a dedicated
+      # read-only IAM user — see tofu/observability.tf.)
+      - ${HOME}/.aws:/usr/share/grafana/.aws:ro
