@@ -1,0 +1,62 @@
+{
+  "Comment": "Distributed Map fan-out. Rendered from this template by Step 7 with: envsubst '$BUCKET $WORKER_ARN'. The $.x and $$.x are Step Functions JSONPath/context refs (NOT shell vars) — leave them alone.",
+  "StartAt": "FanOut",
+  "States": {
+    "FanOut": {
+      "Type": "Map",
+      "End": true,
+      "MaxConcurrencyPath": "$.concurrency",
+      "ToleratedFailurePercentage": 10,
+      "ItemReader": {
+        "Resource": "arn:aws:states:::s3:getObject",
+        "ReaderConfig": { "InputType": "JSON" },
+        "Parameters": { "Bucket": "${BUCKET}", "Key": "manifests/sst2.json" }
+      },
+      "ItemSelector": {
+        "run_id.$": "$.run_id",
+        "shard_key.$": "$$.Map.Item.Value"
+      },
+      "ItemProcessor": {
+        "ProcessorConfig": { "Mode": "DISTRIBUTED", "ExecutionType": "EXPRESS" },
+        "StartAt": "Classify",
+        "States": {
+          "Classify": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${WORKER_ARN}",
+              "Payload": { "run_id.$": "$.run_id", "shard_key.$": "$.shard_key" }
+            },
+            "Retry": [
+              {
+                "ErrorEquals": ["Lambda.TooManyRequestsException"],
+                "IntervalSeconds": 1, "MaxAttempts": 15, "BackoffRate": 2,
+                "MaxDelaySeconds": 20, "JitterStrategy": "FULL"
+              },
+              {
+                "ErrorEquals": ["Lambda.ServiceException", "Lambda.SdkClientException", "Lambda.Unknown"],
+                "IntervalSeconds": 2, "MaxAttempts": 4, "BackoffRate": 2
+              }
+            ],
+            "Catch": [
+              { "ErrorEquals": ["States.ALL"], "ResultPath": "$.errorInfo", "Next": "RecordError" }
+            ],
+            "ResultPath": null,
+            "End": true
+          },
+          "RecordError": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::aws-sdk:s3:putObject",
+            "Parameters": {
+              "Bucket": "${BUCKET}",
+              "Key.$": "States.Format('errors/{}/error-{}.json', $.run_id, States.UUID())",
+              "Body.$": "States.JsonToString($)",
+              "ContentType": "application/json"
+            },
+            "End": true
+          }
+        }
+      }
+    }
+  }
+}
