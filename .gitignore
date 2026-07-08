@@ -30,6 +30,11 @@ venv/
 # Cached dataset downloads (stage-data)
 .data/
 
+# OpenTofu / Terraform (keep the lock file, ignore provider binaries + state)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+
 # Experiment artifacts (generated)
 metrics/
 *.csv
